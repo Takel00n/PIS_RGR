@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/*
+!data/README.md
+!data/deezer_cache.json
+!data/charts_slice.csv.gz
+!data/unmatched_tracks.csv
+analytics/out/
+.idea/
+.vscode/

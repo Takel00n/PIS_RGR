@@ -1,0 +1,1811 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ReleasePulse API",
+    "description": "Аналітика музичного стрімінгу та ефективності релізів: чарти Spotify, метадані Deezer і промо-кампанії лейблу.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/meta/regions": {
+      "get": {
+        "tags": [
+          "Чарти"
+        ],
+        "summary": "Регіони та межі дат у БД",
+        "operationId": "regions_api_v1_meta_regions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_Region_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/charts/top-tracks": {
+      "get": {
+        "tags": [
+          "Чарти"
+        ],
+        "summary": "Q1. Топ треків регіону за прослуховуваннями",
+        "operationId": "top_tracks_api_v1_charts_top_tracks_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Початок періоду",
+              "default": "2021-01-01",
+              "title": "Date From"
+            },
+            "description": "Початок періоду"
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Кінець періоду",
+              "default": "2021-12-31",
+              "title": "Date To"
+            },
+            "description": "Кінець періоду"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_TopTrack_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/charts/artists/{artist_id}/weekly": {
+      "get": {
+        "tags": [
+          "Чарти"
+        ],
+        "summary": "Q9. Тижнева динаміка артиста по регіонах",
+        "operationId": "weekly_api_v1_charts_artists__artist_id__weekly_get",
+        "parameters": [
+          {
+            "name": "artist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Artist Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_WeeklyPoint_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/genres/share": {
+      "get": {
+        "tags": [
+          "Жанри та треки"
+        ],
+        "summary": "Q2. Частка жанрів у прослуховуваннях по регіонах",
+        "operationId": "genre_share_api_v1_genres_share_get",
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Початок періоду",
+              "default": "2021-01-01",
+              "title": "Date From"
+            },
+            "description": "Початок періоду"
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Кінець періоду",
+              "default": "2021-12-31",
+              "title": "Date To"
+            },
+            "description": "Кінець періоду"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_GenreShare_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/genres/above-average": {
+      "get": {
+        "tags": [
+          "Жанри та треки"
+        ],
+        "summary": "Q6. Треки, сильніші за середнє свого жанру",
+        "operationId": "above_average_api_v1_genres_above_average_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_TrackAboveGenre_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/tracks/longevity": {
+      "get": {
+        "tags": [
+          "Жанри та треки"
+        ],
+        "summary": "Q5. Треки-довгожителі чарту",
+        "operationId": "longevity_api_v1_tracks_longevity_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_TrackLongevity_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/tracks/formats": {
+      "get": {
+        "tags": [
+          "Жанри та треки"
+        ],
+        "summary": "Q8. Вплив формату релізу на результат у чарті",
+        "operationId": "formats_api_v1_tracks_formats_get",
+        "parameters": [
+          {
+            "name": "min_tracks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 3,
+              "title": "Min Tracks"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_FormatStat_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/artists": {
+      "get": {
+        "tags": [
+          "Артисти та лейбли"
+        ],
+        "summary": "Пошук артиста за іменем",
+        "operationId": "search_api_v1_artists_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_ArtistBrief_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/artists/rising": {
+      "get": {
+        "tags": [
+          "Артисти та лейбли"
+        ],
+        "summary": "Q4. Перспективні артисти з невеликою фан-базою",
+        "operationId": "rising_api_v1_artists_rising_get",
+        "parameters": [
+          {
+            "name": "split_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Дата поділу на «до» і «після»",
+              "default": "2021-07-01",
+              "title": "Split Date"
+            },
+            "description": "Дата поділу на «до» і «після»"
+          },
+          {
+            "name": "max_fans",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Максимум фанів у Deezer",
+              "default": 2000000,
+              "title": "Max Fans"
+            },
+            "description": "Максимум фанів у Deezer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_RisingArtist_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/artists/reach": {
+      "get": {
+        "tags": [
+          "Артисти та лейбли"
+        ],
+        "summary": "Q10. Артисти, присутні в чартах кількох країн",
+        "operationId": "reach_api_v1_artists_reach_get",
+        "parameters": [
+          {
+            "name": "min_regions",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 1,
+              "default": 2,
+              "title": "Min Regions"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_ArtistReach_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/labels/portfolio": {
+      "get": {
+        "tags": [
+          "Артисти та лейбли"
+        ],
+        "summary": "Q3. Портфель лейблів у чарті регіону",
+        "operationId": "labels_api_v1_labels_portfolio_get",
+        "parameters": [
+          {
+            "name": "min_tracks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 3,
+              "title": "Min Tracks"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Регіон чарту, напр. Global, Ukraine",
+              "default": "Global",
+              "title": "Region"
+            },
+            "description": "Регіон чарту, напр. Global, Ukraine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_LabelPortfolio_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/promo/roi": {
+      "get": {
+        "tags": [
+          "Промо"
+        ],
+        "summary": "Q7. Вартість 1000 прослуховувань за каналами",
+        "operationId": "roi_api_v1_promo_roi_get",
+        "parameters": [
+          {
+            "name": "min_campaigns",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 1,
+              "title": "Min Campaigns"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_ChannelRoi_"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/quality": {
+      "get": {
+        "tags": [
+          "Якість даних"
+        ],
+        "summary": "Усі перевірки якості даних",
+        "operationId": "all_checks_api_v1_quality_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QualityCheck"
+                  },
+                  "type": "array",
+                  "title": "Response All Checks Api V1 Quality Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/quality/{check}": {
+      "get": {
+        "tags": [
+          "Якість даних"
+        ],
+        "summary": "Одна перевірка якості",
+        "operationId": "one_check_api_v1_quality__check__get",
+        "parameters": [
+          {
+            "name": "check",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Одна з: duplicates, chart-before-release, promo-rules, missing-metadata",
+              "title": "Check"
+            },
+            "description": "Одна з: duplicates, chart-before-release, promo-rules, missing-metadata"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Службові"
+        ],
+        "summary": "Перевірка стану API і БД",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DbUnavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArtistBrief": {
+        "properties": {
+          "artist_id": {
+            "type": "integer",
+            "title": "Artist Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "nb_fans": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nb Fans"
+          },
+          "total_streams": {
+            "type": "integer",
+            "title": "Total Streams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artist_id",
+          "name",
+          "nb_fans",
+          "total_streams"
+        ],
+        "title": "ArtistBrief"
+      },
+      "ArtistReach": {
+        "properties": {
+          "artist_id": {
+            "type": "integer",
+            "title": "Artist Id"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "main_genre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Genre"
+          },
+          "regions": {
+            "type": "integer",
+            "title": "Regions"
+          },
+          "region_list": {
+            "type": "string",
+            "title": "Region List"
+          },
+          "total_streams": {
+            "type": "integer",
+            "title": "Total Streams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artist_id",
+          "artist",
+          "main_genre",
+          "regions",
+          "region_list",
+          "total_streams"
+        ],
+        "title": "ArtistReach"
+      },
+      "ChannelRoi": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "campaigns": {
+            "type": "integer",
+            "title": "Campaigns"
+          },
+          "budget_usd": {
+            "type": "number",
+            "title": "Budget Usd"
+          },
+          "streams": {
+            "type": "integer",
+            "title": "Streams"
+          },
+          "cost_per_1000": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per 1000",
+            "description": "Вартість 1000 прослуховувань, USD"
+          },
+          "no_chart_effect": {
+            "type": "integer",
+            "title": "No Chart Effect"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channel",
+          "campaigns",
+          "budget_usd",
+          "streams",
+          "cost_per_1000",
+          "no_chart_effect"
+        ],
+        "title": "ChannelRoi"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "examples": [
+              "not_found"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "examples": [
+              "Артиста з id=999 не існує"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "FormatStat": {
+        "properties": {
+          "record_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Type"
+          },
+          "explicit_label": {
+            "type": "string",
+            "title": "Explicit Label"
+          },
+          "duration_group": {
+            "type": "string",
+            "title": "Duration Group"
+          },
+          "tracks": {
+            "type": "integer",
+            "title": "Tracks"
+          },
+          "avg_best_position": {
+            "type": "number",
+            "title": "Avg Best Position"
+          },
+          "avg_days_in_chart": {
+            "type": "number",
+            "title": "Avg Days In Chart"
+          },
+          "avg_daily_streams": {
+            "type": "number",
+            "title": "Avg Daily Streams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_type",
+          "explicit_label",
+          "duration_group",
+          "tracks",
+          "avg_best_position",
+          "avg_days_in_chart",
+          "avg_daily_streams"
+        ],
+        "title": "FormatStat"
+      },
+      "GenreShare": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "genre": {
+            "type": "string",
+            "title": "Genre"
+          },
+          "streams": {
+            "type": "integer",
+            "title": "Streams"
+          },
+          "tracks": {
+            "type": "integer",
+            "title": "Tracks"
+          },
+          "share_pct": {
+            "type": "number",
+            "title": "Share Pct",
+            "description": "Частка жанру в прослуховуваннях регіону, %"
+          }
+        },
+        "type": "object",
+        "required": [
+          "region",
+          "genre",
+          "streams",
+          "tracks",
+          "share_pct"
+        ],
+        "title": "GenreShare"
+      },
+      "LabelPortfolio": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "tracks_in_chart": {
+            "type": "integer",
+            "title": "Tracks In Chart"
+          },
+          "artists": {
+            "type": "integer",
+            "title": "Artists"
+          },
+          "total_streams": {
+            "type": "integer",
+            "title": "Total Streams"
+          },
+          "avg_position": {
+            "type": "number",
+            "title": "Avg Position"
+          },
+          "best_position": {
+            "type": "integer",
+            "title": "Best Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "tracks_in_chart",
+          "artists",
+          "total_streams",
+          "avg_position",
+          "best_position"
+        ],
+        "title": "LabelPortfolio"
+      },
+      "ListResponse_ArtistBrief_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistBrief"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[ArtistBrief]"
+      },
+      "ListResponse_ArtistReach_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistReach"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[ArtistReach]"
+      },
+      "ListResponse_ChannelRoi_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelRoi"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[ChannelRoi]"
+      },
+      "ListResponse_FormatStat_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FormatStat"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[FormatStat]"
+      },
+      "ListResponse_GenreShare_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GenreShare"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[GenreShare]"
+      },
+      "ListResponse_LabelPortfolio_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LabelPortfolio"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[LabelPortfolio]"
+      },
+      "ListResponse_Region_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[Region]"
+      },
+      "ListResponse_RisingArtist_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RisingArtist"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[RisingArtist]"
+      },
+      "ListResponse_TopTrack_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopTrack"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[TopTrack]"
+      },
+      "ListResponse_TrackAboveGenre_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrackAboveGenre"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[TrackAboveGenre]"
+      },
+      "ListResponse_TrackLongevity_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrackLongevity"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[TrackLongevity]"
+      },
+      "ListResponse_WeeklyPoint_": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Кількість рядків у відповіді"
+          },
+          "filters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filters",
+            "description": "Фільтри, з якими виконано запит"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyPoint"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "filters",
+          "items"
+        ],
+        "title": "ListResponse[WeeklyPoint]"
+      },
+      "QualityCheck": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "problems": {
+            "type": "integer",
+            "title": "Problems"
+          },
+          "sample": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Sample"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "description",
+          "problems",
+          "sample"
+        ],
+        "title": "QualityCheck"
+      },
+      "Region": {
+        "properties": {
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "region",
+          "date_from",
+          "date_to",
+          "entries"
+        ],
+        "title": "Region"
+      },
+      "RisingArtist": {
+        "properties": {
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "nb_fans": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nb Fans"
+          },
+          "streams_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Streams Before"
+          },
+          "streams_after": {
+            "type": "integer",
+            "title": "Streams After"
+          },
+          "growth_x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth X",
+            "description": "У скільки разів зросли прослуховування"
+          },
+          "streams_per_fan": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Streams Per Fan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artist",
+          "nb_fans",
+          "streams_before",
+          "streams_after",
+          "growth_x",
+          "streams_per_fan"
+        ],
+        "title": "RisingArtist"
+      },
+      "TopTrack": {
+        "properties": {
+          "track_id": {
+            "type": "integer",
+            "title": "Track Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "album": {
+            "type": "string",
+            "title": "Album"
+          },
+          "total_streams": {
+            "type": "integer",
+            "title": "Total Streams",
+            "description": "Сума прослуховувань за період, разів"
+          },
+          "days_in_chart": {
+            "type": "integer",
+            "title": "Days In Chart"
+          },
+          "best_position": {
+            "type": "integer",
+            "title": "Best Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "track_id",
+          "title",
+          "artist",
+          "album",
+          "total_streams",
+          "days_in_chart",
+          "best_position"
+        ],
+        "title": "TopTrack"
+      },
+      "TrackAboveGenre": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "genre": {
+            "type": "string",
+            "title": "Genre"
+          },
+          "avg_daily_streams": {
+            "type": "number",
+            "title": "Avg Daily Streams"
+          },
+          "genre_avg_daily": {
+            "type": "number",
+            "title": "Genre Avg Daily"
+          },
+          "above_pct": {
+            "type": "number",
+            "title": "Above Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "artist",
+          "genre",
+          "avg_daily_streams",
+          "genre_avg_daily",
+          "above_pct"
+        ],
+        "title": "TrackAboveGenre"
+      },
+      "TrackLongevity": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "genre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre"
+          },
+          "days_in_chart": {
+            "type": "integer",
+            "title": "Days In Chart"
+          },
+          "first_day": {
+            "type": "string",
+            "format": "date",
+            "title": "First Day"
+          },
+          "last_day": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Day"
+          },
+          "genre_avg_days": {
+            "type": "number",
+            "title": "Genre Avg Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "artist",
+          "genre",
+          "days_in_chart",
+          "first_day",
+          "last_day",
+          "genre_avg_days"
+        ],
+        "title": "TrackLongevity"
+      },
+      "WeeklyPoint": {
+        "properties": {
+          "week": {
+            "type": "string",
+            "format": "date",
+            "title": "Week"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "streams": {
+            "type": "integer",
+            "title": "Streams"
+          },
+          "best_position": {
+            "type": "integer",
+            "title": "Best Position"
+          },
+          "tracks": {
+            "type": "integer",
+            "title": "Tracks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "region",
+          "streams",
+          "best_position",
+          "tracks"
+        ],
+        "title": "WeeklyPoint"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Некоректні параметри (невідомий регіон, date_from > date_to)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Ресурс не знайдено",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Помилка валідації типів параметрів",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Внутрішня помилка сервера",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "DbUnavailable": {
+        "description": "База даних недоступна",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  }
+}

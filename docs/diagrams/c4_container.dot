@@ -1,0 +1,28 @@
+digraph C4cont {
+  graph [rankdir=TB, dpi=170, nodesep=0.5, ranksep=1.0, fontname="DejaVu Sans", fontsize=18, labelloc=t,
+         label="C4 · Рівень 2: контейнери системи ReleasePulse\n "];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=15, fontcolor=white, width=2.7, height=1.25];
+  edge  [fontname="DejaVu Sans", fontsize=14, color="#3f5f52", fontcolor="#1c2b24"];
+  biz [label=<<B>Співробітники лейблу</B><BR/><FONT POINT-SIZE="10">[Person]</FONT>>, fillcolor="#14532d"];
+  ops [label=<<B>Інженер даних /<BR/>адміністратор</B><BR/><FONT POINT-SIZE="10">[Person]</FONT>>, fillcolor="#14532d"];
+  subgraph cluster_rp {
+    label="ReleasePulse [Software System] · docker compose"; style="dashed,rounded"; color="#16a34a"; fontcolor="#15803d"; fontsize=13;
+    dash [label=<<B>Дашборд</B><BR/><FONT POINT-SIZE="10">[Container: Python, Streamlit, Plotly]</FONT><BR/><BR/>6 сторінок, фільтри регіону/періоду;<BR/>дані бере лише з REST API>, fillcolor="#22c55e"];
+    api  [label=<<B>REST API</B><BR/><FONT POINT-SIZE="10">[Container: Python, FastAPI, SQLAlchemy]</FONT><BR/><BR/>15 GET-шляхів, Pydantic-схеми,<BR/>OpenAPI /docs, коди 400/404/422/500>, fillcolor="#22c55e"];
+    db   [label=<<B>База даних</B><BR/><FONT POINT-SIZE="10">[Container: PostgreSQL 16]</FONT><BR/><BR/>7 таблиць: chart_entries, tracks,<BR/>albums, artists, promo_campaigns…>, fillcolor="#22c55e", shape=cylinder, style=filled];
+    pipe [label=<<B>Конвеєр даних</B><BR/><FONT POINT-SIZE="10">[Container: Python, pandas, requests]</FONT><BR/><BR/>Одноразовий запуск: зріз чартів,<BR/>Deezer, синтетичні кампанії>, fillcolor="#22c55e"];
+  }
+  kag [label=<<B>Kaggle CSV</B><BR/><FONT POINT-SIZE="10">[External System]</FONT><BR/>./data/charts.csv>, fillcolor="#6b7280"];
+  dz  [label=<<B>Deezer API</B><BR/><FONT POINT-SIZE="10">[External System]</FONT>>, fillcolor="#6b7280"];
+  biz -> dash [label="Переглядає\n[HTTP :8090]"];
+  biz -> api  [label="Swagger, інтеграції\n[HTTP :8000]", style=dashed];
+  dash -> api [label="GET /api/v1/…\n[HTTP/JSON]"];
+  api -> db   [label="SELECT Q1–Q10, DQ1–DQ4\n[SQL :5432]"];
+  ops -> pipe [label="docker compose up"];
+  pipe -> db  [label="TRUNCATE / INSERT\n[SQL]"];
+  pipe -> kag [label="Читає зріз\n[volume ./data]"];
+  pipe -> dz  [label="/search, /album, /artist\n[HTTPS/JSON]"];
+  {rank=same; biz; ops}
+  db -> kag [style=invis]; db -> dz [style=invis];
+  {rank=same; kag; dz}
+}

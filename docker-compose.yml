@@ -1,0 +1,71 @@
+# ReleasePulse: запуск усієї системи однією командою `docker compose up --build`
+name: releasepulse
+
+x-db-url: &db_url postgresql+psycopg2://releasepulse:releasepulse@db:5432/releasepulse
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: releasepulse
+      POSTGRES_USER: releasepulse
+      POSTGRES_PASSWORD: releasepulse
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro   # схема створюється при першому старті
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U releasepulse -d releasepulse"]
+      interval: 5s
+      retries: 20
+
+  pipeline:                     # одноразове наповнення БД: Kaggle CSV → Deezer API → синтетика
+    build: { context: ., dockerfile: docker/pipeline.Dockerfile }
+    environment:
+      DATABASE_URL: *db_url
+      CHART_YEAR: ${CHART_YEAR:-2021}
+      CHART_REGIONS: ${CHART_REGIONS:-Global,United States,United Kingdom,Germany,Ukraine}
+      FORCE_RELOAD: ${FORCE_RELOAD:-0}
+    volumes:
+      - ./data:/app/data        # charts.csv з Kaggle і кеш відповідей Deezer
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    environment:
+      DATABASE_URL: *db_url
+    ports:
+      - "8000:8000"
+    depends_on:
+      pipeline: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 10
+
+  dashboard:
+    build: { context: ., dockerfile: docker/dashboard.Dockerfile }
+    environment:
+      DATA_MODE: api
+      API_URL: http://api:8000
+    ports:
+      - "${DASHBOARD_PORT:-8090}:8501"
+    depends_on:
+      api: { condition: service_healthy }
+
+  dashboard-direct:            # варіант РГР 3: дашборд читає БД напряму (запуск лише на вимогу)
+    profiles: ["direct"]
+    build: { context: ., dockerfile: docker/dashboard.Dockerfile }
+    environment:
+      DATA_MODE: db
+      DATABASE_URL: *db_url
+    ports:
+      - "8091:8501"
+    depends_on:
+      pipeline: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:

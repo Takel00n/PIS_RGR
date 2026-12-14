@@ -1,0 +1,71 @@
+digraph ER {
+  graph [rankdir=TB, dpi=170, nodesep=0.5, ranksep=0.75, fontname="DejaVu Sans", fontsize=18, labelloc=t,
+         label="ER-діаграма бази даних ReleasePulse (PostgreSQL 16)\n "];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=13];
+  edge  [fontname="DejaVu Sans", fontsize=12, color="#3f5f52", arrowhead=crow, arrowtail=tee, dir=both];
+
+  genres [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803d">
+    <TR><TD BGCOLOR="#15803d" COLSPAN="2"><FONT COLOR="white"><B>genres</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> genre_id</TD><TD ALIGN="LEFT" PORT="pk">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(80)</TD></TR></TABLE>>];
+  labels [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803d">
+    <TR><TD BGCOLOR="#15803d" COLSPAN="2"><FONT COLOR="white"><B>labels</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> label_id</TD><TD ALIGN="LEFT" PORT="pk">SERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(255) UQ</TD></TR></TABLE>>];
+  artists [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803d">
+    <TR><TD BGCOLOR="#15803d" COLSPAN="2"><FONT COLOR="white"><B>artists</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> artist_id</TD><TD ALIGN="LEFT" PORT="pk">SERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT">deezer_id</TD><TD ALIGN="LEFT">BIGINT UQ</TD></TR>
+    <TR><TD ALIGN="LEFT">name</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+    <TR><TD ALIGN="LEFT">nb_fans</TD><TD ALIGN="LEFT">INTEGER</TD></TR></TABLE>>];
+  albums [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803d">
+    <TR><TD BGCOLOR="#15803d" COLSPAN="2"><FONT COLOR="white"><B>albums</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> album_id</TD><TD ALIGN="LEFT" PORT="pk">SERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT">deezer_id</TD><TD ALIGN="LEFT">BIGINT UQ</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="artist"><I>FK</I> artist_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="genre"><I>FK</I> genre_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="label"><I>FK</I> label_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">title</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+    <TR><TD ALIGN="LEFT">release_date</TD><TD ALIGN="LEFT">DATE</TD></TR>
+    <TR><TD ALIGN="LEFT">record_type</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR></TABLE>>];
+  tracks [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#15803d">
+    <TR><TD BGCOLOR="#15803d" COLSPAN="2"><FONT COLOR="white"><B>tracks</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> track_id</TD><TD ALIGN="LEFT" PORT="pk">SERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT">spotify_id</TD><TD ALIGN="LEFT">VARCHAR(32) UQ</TD></TR>
+    <TR><TD ALIGN="LEFT">deezer_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="artist"><I>FK</I> artist_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="album"><I>FK</I> album_id</TD><TD ALIGN="LEFT">INTEGER NULL</TD></TR>
+    <TR><TD ALIGN="LEFT">title</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+    <TR><TD ALIGN="LEFT">chart_artists</TD><TD ALIGN="LEFT">VARCHAR(500)</TD></TR>
+    <TR><TD ALIGN="LEFT">duration_sec</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">explicit</TD><TD ALIGN="LEFT">BOOLEAN</TD></TR></TABLE>>];
+  chart_entries [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#b45309">
+    <TR><TD BGCOLOR="#b45309" COLSPAN="2"><FONT COLOR="white"><B>chart_entries</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> entry_id</TD><TD ALIGN="LEFT">BIGSERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="track"><I>FK</I> track_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">chart_date</TD><TD ALIGN="LEFT">DATE</TD></TR>
+    <TR><TD ALIGN="LEFT">region</TD><TD ALIGN="LEFT">VARCHAR(60)</TD></TR>
+    <TR><TD ALIGN="LEFT">position</TD><TD ALIGN="LEFT">SMALLINT</TD></TR>
+    <TR><TD ALIGN="LEFT">streams</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">trend</TD><TD ALIGN="LEFT">VARCHAR(16)</TD></TR></TABLE>>];
+  promo_campaigns [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#7c3aed">
+    <TR><TD BGCOLOR="#7c3aed" COLSPAN="2"><FONT COLOR="white"><B>promo_campaigns</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT"><B>PK</B> campaign_id</TD><TD ALIGN="LEFT">SERIAL</TD></TR>
+    <TR><TD ALIGN="LEFT" PORT="album"><I>FK</I> album_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+    <TR><TD ALIGN="LEFT">channel</TD><TD ALIGN="LEFT">VARCHAR(40)</TD></TR>
+    <TR><TD ALIGN="LEFT">target_region</TD><TD ALIGN="LEFT">VARCHAR(60)</TD></TR>
+    <TR><TD ALIGN="LEFT">start_date</TD><TD ALIGN="LEFT">DATE</TD></TR>
+    <TR><TD ALIGN="LEFT">end_date</TD><TD ALIGN="LEFT">DATE</TD></TR>
+    <TR><TD ALIGN="LEFT">budget_usd</TD><TD ALIGN="LEFT">NUMERIC(10,2)</TD></TR></TABLE>>];
+
+  edge [tailport=s, headport=n, arrowhead=crow, arrowtail=tee, dir=both, fontsize=13];
+  {rank=same; genres; labels; artists}
+  {rank=same; tracks; promo_campaigns}
+  genres  -> albums [label=" 1 : N\n genre_id"];
+  labels  -> albums [label=" 1 : N\n label_id"];
+  artists -> albums [label=" 1 : N\n artist_id"];
+  artists -> tracks [label=" 1 : N\n artist_id"];
+  albums  -> tracks [label=" 1 : N\n album_id"];
+  albums  -> promo_campaigns [label=" 1 : N\n album_id"];
+  tracks  -> chart_entries [label=" 1 : N\n track_id"];
+}

@@ -1,0 +1,17 @@
+digraph C4ctx {
+  graph [rankdir=TB, dpi=170, nodesep=0.6, ranksep=1.3, fontname="DejaVu Sans", fontsize=18, labelloc=t,
+         label="C4 · Рівень 1: контекст системи ReleasePulse\n "];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=15, fontcolor=white, width=2.8, height=1.2];
+  edge  [fontname="DejaVu Sans", fontsize=14, color="#3f5f52", fontcolor="#1c2b24"];
+  biz [label=<<B>Співробітники лейблу</B><BR/><FONT POINT-SIZE="10">[Person]</FONT><BR/>A&amp;R-менеджер, маркетолог,<BR/>керівник лейблу>, fillcolor="#14532d"];
+  ops [label=<<B>Технічний персонал</B><BR/><FONT POINT-SIZE="10">[Person]</FONT><BR/>Інженер даних,<BR/>системний адміністратор>, fillcolor="#14532d"];
+  sys [label=<<B>ReleasePulse</B><BR/><FONT POINT-SIZE="10">[Software System]</FONT><BR/><BR/>Аналітика чартів, жанрів, артистів<BR/>і ефективності промо-кампаній>, fillcolor="#16a34a", width=3.4, height=1.6];
+  kag [label=<<B>Kaggle: Spotify Charts</B><BR/><FONT POINT-SIZE="10">[External System]</FONT><BR/>Щоденні чарти 2017–2021, CSV>, fillcolor="#6b7280"];
+  dz  [label=<<B>Deezer API</B><BR/><FONT POINT-SIZE="10">[External System]</FONT><BR/>Метадані треків, альбомів,<BR/>артистів (REST/JSON)>, fillcolor="#6b7280"];
+  ads [label=<<B>Рекламні кабінети</B><BR/><FONT POINT-SIZE="10">[External System, майбутнє]</FONT><BR/>Зараз — синтетичні дані<BR/>промо-кампаній>, fillcolor="#9ca3af", style="rounded,filled,dashed"];
+  biz -> sys [label="Аналізує релізи,\nпланує промо\n[HTTPS, браузер]"];
+  ops -> sys [label="Завантажує дані,\nрозгортає, контролює якість"];
+  sys -> kag [label="Імпорт зрізу чартів\n[CSV-файл]"];
+  sys -> dz  [label="Пошук метаданих\n[HTTPS/JSON]"];
+  sys -> ads [label="Бюджети кампаній\n[план: API]", style=dashed];
+}
